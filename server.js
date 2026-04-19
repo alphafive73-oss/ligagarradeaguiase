@@ -207,8 +207,8 @@ const DB = {
         for (const user of adminUsers) {
             try {
                 const existingUser = DB.fetchOne(
-                    'SELECT id, passwordHash FROM users WHERE id = ? OR role = ?',
-                    [user.id, user.role]
+                    'SELECT id, passwordHash FROM users WHERE id = ?',
+                    [user.id]
                 );
                 
                 const exists = !!existingUser;
@@ -433,70 +433,6 @@ app.post('/api/auth/login', async (req, res) => {
         });
     } catch (error) {
         console.error('[Auth] ✗ Erro:', error);
-        res.status(500).json({ success: false, error: error.message });
-    }
-});
-
-app.get('/api/auth/admin-status', (req, res) => {
-    try {
-        if (!dbConnection) {
-            return res.status(500).json({ exists: false, error: 'Banco de dados indisponível' });
-        }
-
-        const admin = DB.fetchOne('SELECT id, nome, email, role FROM users WHERE role = ?', ['Administrador']);
-        res.json({ exists: !!admin, admin });
-    } catch (error) {
-        console.error('[Auth] Erro ao verificar administrador:', error);
-        res.status(500).json({ exists: false, error: error.message });
-    }
-});
-
-app.post('/api/auth/create-admin', async (req, res) => {
-    try {
-        const { nome, email, password } = req.body;
-
-        if (!nome || !email || !password) {
-            return res.status(400).json({ success: false, error: 'Nome, email e senha são obrigatórios' });
-        }
-
-        const normalizedEmail = String(email).trim().toLowerCase();
-        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail)) {
-            return res.status(400).json({ success: false, error: 'Email inválido' });
-        }
-
-        if (password.length < 8) {
-            return res.status(400).json({ success: false, error: 'Senha deve ter no mínimo 8 caracteres' });
-        }
-
-        if (!dbConnection) {
-            return res.status(500).json({ success: false, error: 'Banco de dados indisponível' });
-        }
-
-        const existingAdmin = DB.fetchOne('SELECT id FROM users WHERE role = ?', ['Administrador']);
-        if (existingAdmin) {
-            return res.status(400).json({ success: false, error: 'Administrador já existe' });
-        }
-
-        const existingEmail = DB.fetchOne('SELECT id FROM users WHERE email = ?', [normalizedEmail]);
-        if (existingEmail) {
-            return res.status(400).json({ success: false, error: 'Email já cadastrado' });
-        }
-
-        const passwordHash = await bcrypt.hash(password, 10);
-        const now = new Date().toISOString();
-        const userId = process.env.ADMIN_ID || 'u_admin';
-
-        dbConnection.run(
-            `INSERT INTO users (id, nome, email, passwordHash, role, createdAt, updatedAt, attempts, lockedUntil)
-             VALUES (?, ?, ?, ?, ?, ?, ?, 0, NULL)`,
-            [userId, nome.trim(), normalizedEmail, passwordHash, 'Administrador', now, now]
-        );
-
-        DB.save();
-        console.log(`[Auth] ✓ Administrador criado: ${normalizedEmail}`);
-        res.json({ success: true, user: { id: userId, nome: nome.trim(), email: normalizedEmail, role: 'Administrador' } });
-    } catch (error) {
-        console.error('[Auth] Erro ao criar administrador:', error);
         res.status(500).json({ success: false, error: error.message });
     }
 });

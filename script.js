@@ -201,11 +201,15 @@ async function submitAdminCreation() {
 }
 
 async function refreshAdminCreationUI() {
+  const status = await getAdminStatus();
   const helpEl = document.getElementById('login-help-text');
   if (!helpEl) return;
 
-  // Sempre mostrar o botão para permitir criação de administradores adicionais
-  helpEl.innerHTML = 'Nenhum administrador encontrado. <button class="btn-link" type="button" onclick="showAdminCreationForm()">Criar administrador</button>';
+  if (status.exists) {
+    helpEl.innerHTML = 'Duvidas? <strong>Consulte a equipe de Desenvolvimento</strong>';
+  } else {
+    helpEl.innerHTML = 'Nenhum administrador encontrado. <button class="btn-link" type="button" onclick="showAdminCreationForm()">Criar administrador</button>';
+  }
 }
 
 function handleLogout() {
@@ -334,14 +338,14 @@ async function seedData(){
     return;
   }
   console.log('[Seed] Iniciando seed de dados padrão...');
-  const filiais=[/*
+  const filiais=[
     {id:'f1',nome:'Centro',endereco:'Rua das Artes, 100',cidade:'São Paulo',responsavel:'Carlos Silva',modalidades:['Kung-Fu','Wing Chun'],status:'Ativo'},
     {id:'f2',nome:'Zona Sul',endereco:'Av. Brasil, 450',cidade:'São Paulo',responsavel:'Fernanda Lima',modalidades:['Kung-Fu','Wing Chun'],status:'Ativo'},
     {id:'f3',nome:'Zona Norte',endereco:'Rua Norte, 88',cidade:'São Paulo',responsavel:'Roberto Alves',modalidades:['Wushu','Sanshou','Shaolin'],status:'Ativo'}
-  */];
+  ];
   const faixasKF=['Branca','Branca-Amarela','Branca-Verde','Verde','Verde-Marrom'];
   const faixasBC=['Branca','Laranja','Vermelha','Azul','Marrom','Preta'];
-  const alunos=[/*
+  const alunos=[
     {id:'a1',nome:'João Pereira',cpf:'111.111.111-11',nascimento:'1995-03-12',telefone:'(11)99999-0001',email:'joao@email.com',filialId:'f1',modalidade:'Tai Chi',faixa:'Azul',status:'Ativo',matricula:'2023-01-10'},
     {id:'a2',nome:'Maria Santos',cpf:'222.222.222-22',nascimento:'1998-07-22',telefone:'(11)99999-0002',email:'maria@email.com',filialId:'f1',modalidade:'Wushu',faixa:'Intermediário',status:'Ativo',matricula:'2023-02-15'},
     {id:'a3',nome:'Pedro Oliveira',cpf:'333.333.333-33',nascimento:'2000-11-05',telefone:'(11)99999-0003',email:'pedro@email.com',filialId:'f1',modalidade:'Sanshou',faixa:'Básico',status:'Ativo',matricula:'2023-03-01'},
@@ -357,32 +361,32 @@ async function seedData(){
     {id:'a13',nome:'Gabriel Torres',cpf:'333.000.333-00',nascimento:'1998-03-24',telefone:'(11)99999-0013',email:'gab@email.com',filialId:'f3',modalidade:'Shaolin',faixa:'Básico',status:'Ativo',matricula:'2023-10-05'},
     {id:'a14',nome:'Juliana Pinto',cpf:'444.000.444-00',nascimento:'1995-07-07',telefone:'(11)99999-0014',email:'juli@email.com',filialId:'f3',modalidade:'Wushu',faixa:'Avançado',status:'Inativo',matricula:'2022-04-22'},
     {id:'a15',nome:'Fernando Gomes',cpf:'555.000.555-00',nascimento:'1997-11-19',telefone:'(11)99999-0015',email:'fer@email.com',filialId:'f3',modalidade:'Sanshou',faixa:'Avançado',status:'Ativo',matricula:'2023-12-01'}
-  */];
-  const instrutores=[/*
+  ];
+  const instrutores=[
     {id:'i1',nome:'Sensei Paulo Ramos',cpf:'100.200.300-40',tipo:'Professor',especialidade:'Tai Chi',faixa:'Preta',filiais:['f1','f2'],cargaHoraria:20,salario:3500,status:'Ativo'},
     {id:'i2',nome:'Mestre Ana Carvalho',cpf:'200.300.400-50',tipo:'Professor',especialidade:'Wushu',faixa:'Elite',filiais:['f1','f3'],cargaHoraria:24,salario:4000,status:'Ativo'},
     {id:'i3',nome:'Lucas Andrade',cpf:'300.400.500-60',tipo:'Instrutor',especialidade:'Sanshou',faixa:'Avançado',filiais:['f1'],cargaHoraria:16,salario:2500,status:'Ativo'},
     {id:'i4',nome:'Priscila Teixeira',cpf:'400.500.600-70',tipo:'Instrutor',especialidade:'Shaolin',faixa:'Avançado',filiais:['f2','f3'],cargaHoraria:12,salario:2200,status:'Ativo'}
-  */];
+  ];
   const hoje = new Date();
   const mensalidades=alunos.map((a,i)=>{
     const status = i<11?'Pago':i<13?'Pendente':'Em Atraso';
     const d=new Date(hoje.getFullYear(),hoje.getMonth()-1,10+i);
     return{id:'m'+a.id,alunoId:a.id,filialId:a.filialId,referencia:`${hoje.getFullYear()}-${String(hoje.getMonth()+1).padStart(2,'0')}`,vencimento:d.toISOString().split('T')[0],valor:150,metodo:['Pix','Cartão','Dinheiro'][i%3],status};
   });
-  const despesas=[/*
+  const despesas=[
     {id:'d1',descricao:'Aluguel Março',filialId:'f1',categoria:'Aluguel',data:'2025-03-01',valor:3000},
     {id:'d2',descricao:'Aluguel Março',filialId:'f2',categoria:'Aluguel',data:'2025-03-01',valor:2500},
     {id:'d3',descricao:'Aluguel Março',filialId:'f3',categoria:'Aluguel',data:'2025-03-01',valor:2800},
     {id:'d4',descricao:'Equipamentos Tatames',filialId:'f1',categoria:'Equipamentos',data:'2025-03-10',valor:800},
     {id:'d5',descricao:'Material de Limpeza',filialId:'f2',categoria:'Outros',data:'2025-03-15',valor:200},
     {id:'d6',descricao:'Bebedouro Manutenção',filialId:'f3',categoria:'Outros',data:'2025-03-20',valor:350}
-  */];
-  const eventos=[/*
+  ];
+  const eventos=[
     {id:'e1',nome:'Campeonato Interno Primavera',tipo:'Campeonato',data:'2025-06-15',filialId:'f1',descricao:'Campeonato interno entre alunos de Tai Chi e Sanshou',participantes:['a1','a2','a3','a4']},
     {id:'e2',nome:'Seminário de Wushu',tipo:'Seminário',data:'2025-05-20',filialId:'f3',descricao:'Seminário especial com campeão nacional',participantes:['a11','a12']},
     {id:'e3',nome:'Cerimônia de Graduação',tipo:'Graduação',data:'2025-07-10',filialId:'f2',descricao:'Graduação de faixas Tai Chi',participantes:['a6','a7','a8']}
-  */];
+  ];
   console.log('[Seed] Store preenchido com dados padrão');
   const defaults = {
     filiais,
@@ -391,7 +395,7 @@ async function seedData(){
     mensalidades,
     despesas,
     eventos,
-    turmas: [/*
+    turmas: [
       {id:'t1',nome:'Tai Chi Iniciante',filialId:'f1',modalidade:'Tai Chi',instrutorId:'i1',dias:['Segunda','Quarta','Sexta'],horaInicio:'07:00',horaFim:'08:00',vagas:35,inscritos:['a1','a4'],nivel:'Iniciante',status:'Ativa'},
       {id:'t2',nome:'Wushu Avançado',filialId:'f1',modalidade:'Wushu',instrutorId:'i2',dias:['Terça','Quinta'],horaInicio:'18:00',horaFim:'19:30',vagas:35,inscritos:['a2'],nivel:'Avançado',status:'Ativa'},
       {id:'t3',nome:'Sanshou Adulto',filialId:'f1',modalidade:'Sanshou',instrutorId:'i3',dias:['Segunda','Quarta'],horaInicio:'19:00',horaFim:'20:30',vagas:12,inscritos:['a3'],nivel:'Intermediário',status:'Ativa'},
@@ -400,7 +404,7 @@ async function seedData(){
       {id:'t6',nome:'Wushu Básico',filialId:'f3',modalidade:'Wushu',instrutorId:'i2',dias:['Terça','Quinta'],horaInicio:'07:00',horaFim:'08:00',vagas:35,inscritos:['a11','a14'],nivel:'Básico',status:'Ativa'},
       {id:'t7',nome:'Sanshou Competição',filialId:'f3',modalidade:'Sanshou',instrutorId:'i3',dias:['Segunda','Quarta','Sexta'],horaInicio:'19:00',horaFim:'20:30',vagas:10,inscritos:['a12','a15'],nivel:'Avançado',status:'Ativa'},
       {id:'t8',nome:'Shaolin Infantil',filialId:'f3',modalidade:'Shaolin',instrutorId:'i4',dias:['Sábado'],horaInicio:'10:00',horaFim:'11:00',vagas:25,inscritos:['a13'],nivel:'Iniciante',status:'Ativa'}
-    */],
+    ],
     presencas: []
   };
   const tablesToSeed = missingTables.filter((table) => defaults[table] !== undefined);
@@ -1846,10 +1850,6 @@ document.getElementById('filial-global').addEventListener('change',()=>{
 (async () => {
   try {
     console.log('[INIT] ▶ Iniciando aplicacao...');
-    
-    console.log('[INIT] Passo 0: Limpando estado de autenticação...');
-    Store.set('loggedUser', null);
-    console.log('[INIT] ✓ Estado de autenticação limpo');
     
     console.log('[INIT] Passo 1: Hidratando dados do banco...');
     await hydrateFromDB();

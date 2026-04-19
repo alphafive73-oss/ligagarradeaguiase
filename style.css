@@ -104,7 +104,7 @@ tbody td{padding:11px 16px;font-size:13px;color:var(--dark);}
 .badge-blue{background:#DBEAFE;color:#1E40AF;}
 .badge-gray{background:#F3F4F6;color:#374151;}
 /* MODAL */
-#modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:1001;align-items:center;justify-content:center;}
+#modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:999;align-items:center;justify-content:center;}
 #modal-overlay.open{display:flex;}
 #modal-box{background:#fff;border-radius:16px;width:560px;max-width:95vw;max-height:90vh;overflow-y:auto;box-shadow:0 24px 60px rgba(0,0,0,.3);}
 .modal-header{background:linear-gradient(135deg,var(--orange),var(--amber));padding:20px 24px;border-radius:16px 16px 0 0;display:flex;align-items:center;justify-content:space-between;}
