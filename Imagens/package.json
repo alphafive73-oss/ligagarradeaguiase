@@ -1,0 +1,29 @@
+{
+  "name": "academia-pro-plus",
+  "version": "1.0.0",
+  "description": "Sistema de Gestão para Liga Garra de Aguia",
+  "main": "server.js",
+  "author": "Academia Pro+",
+  "license": "MIT",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js",
+    "test": "jest",
+    "build": "npm run clean && npm run copy-assets",
+    "clean": "node scripts/clean.js",
+    "copy-assets": "node scripts/copy-assets.js",
+    "prod": "NODE_ENV=production node server.js"
+  },
+  "devDependencies": {
+    "jest": "^29.7.0",
+    "jest-environment-jsdom": "^30.3.0"
+  },
+  "dependencies": {
+    "bcryptjs": "^3.0.3",
+    "cors": "^2.8.6",
+    "dompurify": "^3.4.0",
+    "dotenv": "^16.0.3",
+    "express": "^5.2.1",
+    "sql.js": "^1.8.0"
+  }
+}
